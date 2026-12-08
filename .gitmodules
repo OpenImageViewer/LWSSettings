@@ -1,0 +1,3 @@
+[submodule "cmake/CMakeSupport"]
+	path = cmake/CMakeSupport
+	url = https://github.com/OpenImageViewer/CMakeSupport.git

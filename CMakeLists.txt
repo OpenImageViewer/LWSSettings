@@ -5,35 +5,22 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 option(LWSSETTINGS_BUILD_TESTS "Build settings tests" ${PROJECT_IS_TOP_LEVEL})
 option(LWSSETTINGS_BUILD_DEMO "Build settings demo" ${PROJECT_IS_TOP_LEVEL})
 option(LWSSETTINGS_ENABLE_EVENT_DEBUGGER "Enable the demo event window and F8 shortcut" ON)
-set(LWSSETTINGS_LWS_SOURCE_DIR "" CACHE PATH "LWS source directory")
 set(LWSSETTINGS_JSON_SOURCE_DIR "" CACHE PATH "nlohmann/json source directory")
 set(LWSSETTINGS_JSON_INCLUDE_DIR "" CACHE PATH "nlohmann/json include directory (header-only, bypasses find_package)")
-if(TARGET LWSLib)
-    message(STATUS "LWSSettings: using existing LWS targets")
-else()
-    if(EXISTS "${LWSSETTINGS_LWS_SOURCE_DIR}/CMakeLists.txt")
-        message(STATUS "LWSSettings: using LWS source directory ${LWSSETTINGS_LWS_SOURCE_DIR}")
-        set(LWS_BUILD_TESTS OFF CACHE BOOL "")
-        add_subdirectory("${LWSSETTINGS_LWS_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/dependencies/LWS")
-    else()
-        find_package(LWS QUIET)
-        if(TARGET LWSLib)
-            message(STATUS "LWSSettings: using LWS package")
-        else()
-            message(STATUS "LWSSettings: fetching LWS from upstream")
-            include(FetchContent)
-            set(LWS_BUILD_TESTS OFF CACHE BOOL "")
-            FetchContent_Declare(LWS
-                GIT_REPOSITORY https://github.com/OpenImageViewer/LWS.git
-                GIT_TAG e0e53ea0920c61c23e8fbe92cd06ab1559541db7
-                GIT_SUBMODULES external/LLUtils)
-            FetchContent_MakeAvailable(LWS)
-        endif()
-    endif()
-endif()
-if(NOT TARGET LWSLib OR NOT TARGET LWSUI::LWSUI)
-    message(FATAL_ERROR "LWSSettings requires the LWSLib and LWSUI::LWSUI targets")
-endif()
+include("${CMAKE_CURRENT_LIST_DIR}/cmake/CMakeSupport/cmake/DependencyResolver.cmake")
+cmakesupport_resolve_dependency(
+    NAME LWS
+    TARGETS LWSLib LWSUI::LWSUI
+    SOURCE_DIR_OPTION LWSSETTINGS_LWS_SOURCE_DIR
+    BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/dependencies/LWS"
+    PACKAGE LWS
+    FETCHCONTENT_NAME LWS
+    CACHE_OPTIONS LWS_BUILD_TESTS:BOOL=OFF
+    FETCHCONTENT_ARGS
+        GIT_REPOSITORY https://github.com/OpenImageViewer/LWS.git
+        GIT_TAG d85d744cad88ffcc1eda435e593b3941242a9377
+        GIT_SUBMODULES external/LLUtils cmake/CMakeSupport
+)
 get_target_property(_lws_definitions LWSLib INTERFACE_COMPILE_DEFINITIONS)
 if(NOT WIN32 AND NOT "LWS_PLATFORM_WAYLAND" IN_LIST _lws_definitions)
     message(FATAL_ERROR "LWSSettings requires the LWS Windows or Wayland backend")
