@@ -7,7 +7,34 @@ option(LWSSETTINGS_BUILD_DEMO "Build settings demo" ${PROJECT_IS_TOP_LEVEL})
 option(LWSSETTINGS_ENABLE_EVENT_DEBUGGER "Enable the demo event window and F8 shortcut" ON)
 set(LWSSETTINGS_JSON_SOURCE_DIR "" CACHE PATH "nlohmann/json source directory")
 set(LWSSETTINGS_JSON_INCLUDE_DIR "" CACHE PATH "nlohmann/json include directory (header-only, bypasses find_package)")
-include("${CMAKE_CURRENT_LIST_DIR}/cmake/CMakeSupport/cmake/DependencyResolver.cmake")
+if(NOT COMMAND cmakesupport_resolve_dependency)
+    set(_cmakesupport_default "")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CMakeSupport/cmake/DependencyResolver.cmake")
+        set(_cmakesupport_default "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CMakeSupport")
+    endif()
+    set(CMAKESUPPORT_SOURCE_DIR "${_cmakesupport_default}" CACHE PATH "Optional CMakeSupport source checkout")
+    if(CMAKESUPPORT_SOURCE_DIR)
+        if(NOT EXISTS "${CMAKESUPPORT_SOURCE_DIR}/cmake/DependencyResolver.cmake" OR
+           NOT EXISTS "${CMAKESUPPORT_SOURCE_DIR}/cmake/GitMetadata.cmake")
+            message(FATAL_ERROR "CMAKESUPPORT_SOURCE_DIR does not contain CMakeSupport modules")
+        endif()
+        include("${CMAKESUPPORT_SOURCE_DIR}/cmake/DependencyResolver.cmake")
+        include("${CMAKESUPPORT_SOURCE_DIR}/cmake/GitMetadata.cmake")
+    else()
+        find_package(CMakeSupport 1.0 CONFIG QUIET)
+        if(NOT COMMAND cmakesupport_resolve_dependency)
+            include(FetchContent)
+            FetchContent_Declare(CMakeSupport
+                GIT_REPOSITORY https://github.com/OpenImageViewer/CMakeSupport.git
+                GIT_TAG 9ccb8267db99b2e267e9ba6c4671dc66cd235277)
+            FetchContent_MakeAvailable(CMakeSupport)
+        endif()
+    endif()
+    if(NOT COMMAND cmakesupport_resolve_dependency)
+        message(FATAL_ERROR "Could not load CMakeSupport dependency resolver")
+    endif()
+endif()
+
 cmakesupport_resolve_dependency(
     NAME LWS
     TARGETS LWSLib LWSUI::LWSUI
@@ -18,8 +45,8 @@ cmakesupport_resolve_dependency(
     CACHE_OPTIONS LWS_BUILD_TESTS:BOOL=OFF
     FETCHCONTENT_ARGS
         GIT_REPOSITORY https://github.com/OpenImageViewer/LWS.git
-        GIT_TAG d85d744cad88ffcc1eda435e593b3941242a9377
-        GIT_SUBMODULES external/LLUtils cmake/CMakeSupport
+        GIT_TAG 40f4c4392091ce0ba1394271a51c6f2d77304e13
+        GIT_SUBMODULES external/LLUtils
 )
 get_target_property(_lws_definitions LWSLib INTERFACE_COMPILE_DEFINITIONS)
 if(NOT WIN32 AND NOT "LWS_PLATFORM_WAYLAND" IN_LIST _lws_definitions)

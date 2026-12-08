@@ -20,7 +20,8 @@ Each preset rebuilds in `build/<preset-name>`; do not copy executables into alte
 “latest” folders. `LWSSettingsDemo` is at the build root and `LWSUIDemo` is under
 `dependencies/LWS`. The presets use the adjacent LWS checkout and its existing JSON
 and Catch2 source caches; override these cache paths when using another checkout.
-Initialize the nested CMakeSupport submodule with `git submodule update --init --recursive`.
+LWSSettings reuses CMakeSupport when a parent has loaded it; standalone builds can use
+`CMAKESUPPORT_SOURCE_DIR`, an installed CMakeSupport package, or its pinned FetchContent fallback.
 
 LWSSettings first reuses existing `LWSLib` and `LWSUI::LWSUI` targets. Otherwise
 it adds `LWSSETTINGS_LWS_SOURCE_DIR` when that directory contains a CMake project,
