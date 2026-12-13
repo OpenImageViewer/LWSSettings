@@ -131,6 +131,7 @@ namespace LWSSettings
                                                            {"closePressedBackground", "closeHoverBackground"},
                                                            {"closeActiveForeground", "closePressedBackground"},
                                                            {"resetRightMargin", "resetWidth"},
+                                                           {"menuBarIconSize", "menuBarHeight"},
                                                            {"menuBarHeight", "menuPadding"},
                                                            {"menuBarPadding", "menuBarHeight"},
                                                            {"menuArrowWidth", "menuBarPadding"},

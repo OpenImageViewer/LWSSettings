@@ -69,6 +69,7 @@ namespace LWSSettings
             {"menuMaxRows", &LWSUI::Theme::menuMaxRows},
             {"menuPadding", &LWSUI::Theme::menuPadding},
             {"menuBarHeight", &LWSUI::Theme::menuBarHeight},
+            {"menuBarIconSize", &LWSUI::Theme::menuBarIconSize},
             {"menuBarPadding", &LWSUI::Theme::menuBarPadding},
             {"menuArrowWidth", &LWSUI::Theme::menuArrowWidth},
             {"popupWidth", &LWSUI::Theme::popupWidth},
