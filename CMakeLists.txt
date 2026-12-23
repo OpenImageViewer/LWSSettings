@@ -31,7 +31,7 @@ cmakesupport_resolve_dependency(
     CACHE_OPTIONS LWS_BUILD_TESTS:BOOL=OFF
     FETCHCONTENT_ARGS
         GIT_REPOSITORY https://github.com/OpenImageViewer/LWS.git
-        GIT_TAG 40f4c4392091ce0ba1394271a51c6f2d77304e13
+        GIT_TAG 148f16832220c0c46598bb8731f835148332025a
         GIT_SUBMODULES external/LLUtils
 )
 get_target_property(_lws_definitions LWSLib INTERFACE_COMPILE_DEFINITIONS)

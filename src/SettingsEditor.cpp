@@ -137,7 +137,7 @@ namespace LWSSettings
     LWS::Result SettingsEditor::RequestActivation()
     {
         if (!window_ || !window_->IsCreated()) return LWS::Result::InvalidState;
-        if (window_->GetShowState() == LWS::WindowShowState::Minimized)
+        if (window_->GetReportedShowState() == LWS::WindowShowState::Minimized)
         {
             const auto restored = window_->RequestShowState(LWS::WindowShowState::Restored);
             if (restored != LWS::Result::Success) return restored;
